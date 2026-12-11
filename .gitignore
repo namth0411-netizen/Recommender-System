@@ -1,0 +1,7 @@
+# hệ điều hành / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+# file tạm của Office
+~$*

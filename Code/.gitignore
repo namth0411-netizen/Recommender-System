@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+# bí mật (KHÔNG đưa API key lên Git)
+.env
+# dữ liệu và kết quả sinh ra khi chạy
+data/raw/*
+!data/raw/.gitkeep
+data/app.db
+data/movie_posters.csv
+data/movie_posters_unmatched.csv
+outputs/metrics_summary.json
+outputs/charts/*.png
+# frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+frontend/public/posters/*.jpg
