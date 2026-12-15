@@ -17,18 +17,40 @@ GENRES = ["unknown", "Action", "Adventure", "Animation", "Children's", "Comedy",
 
 
 def load_movielens(data_dir: str | Path | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Trả về (ratings, movies).
-    ratings: user_id, item_id, rating, timestamp
-    movies : item_id, title, release_date, video_release_date, imdb_url, 19 cột thể loại, genres (list)
-    """
-    # TODO(TV1)
-    raise NotImplementedError
+    """Trả về (ratings, movies)."""
+    d = Path(data_dir) if data_dir else config.DATA_DIR
+
+    ratings = pd.read_csv(d / "u.data", sep="\t",
+                          names=["user_id", "item_id", "rating", "timestamp"])
+
+    cols = ["item_id", "title", "release_date", "video_release_date", "imdb_url"] + GENRES
+    movies = pd.read_csv(d / "u.item", sep="|", names=cols, encoding="latin-1")
+
+    movies["genres"] = movies[GENRES].apply(
+        lambda row: [g for g in GENRES if row[g] == 1], axis=1)
+    return ratings, movies
 
 
 def inspect_dataset(ratings: pd.DataFrame, movies: pd.DataFrame, verbose: bool = True) -> dict:
     """In và trả về thống kê: số user, phim, rating, miền rating, độ thưa, dữ liệu thiếu/trùng."""
-    # TODO(TV1)
-    raise NotImplementedError
+    n_users = ratings.user_id.nunique()
+    n_movies = len(movies)
+    n_ratings = len(ratings)
+
+    stats = {
+        "so_user": int(n_users),
+        "so_phim": int(n_movies),
+        "so_rating": int(n_ratings),
+        "rating_min": int(ratings.rating.min()),
+        "rating_max": int(ratings.rating.max()),
+        "do_thua_%": round(100 * (1 - n_ratings / (n_users * n_movies)), 2),
+        "rating_thieu": int(ratings.isna().sum().sum()),
+        "cap_user_phim_trung": int(ratings.duplicated(["user_id", "item_id"]).sum()),
+    }
+    if verbose:
+        for k, v in stats.items():
+            print(f"{k:22s}: {v}")
+    return stats
 
 
 def preprocess_ratings(ratings: pd.DataFrame, min_movie_ratings: int | None = None) -> pd.DataFrame:
