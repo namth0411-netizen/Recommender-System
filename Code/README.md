@@ -28,6 +28,25 @@ cd frontend && npm install && npm run dev               # TV4
 pytest backend/tests -q                                 # TV2
 ```
 
+## Ví dụ: User-based CF (TV1, tuần 2)
+
+Chạy trong `Code/` sau khi đặt `u.data`, `u.item` vào `data/raw/ml-100k/`:
+
+```python
+from ai_engine.data_loader import load_movielens, preprocess_ratings
+from ai_engine.user_knn import train_cf, recommend_for_user
+
+ratings, movies = load_movielens()
+ratings = preprocess_ratings(ratings)            # bỏ trùng/lỗi, loại phim dưới 5 rating: 100000 -> 99287 rating
+item_ids = sorted(int(i) for i in movies.item_id)
+model = train_cf(ratings, item_ids)              # cosine, k = config.K_NEIGHBORS
+
+recommend_for_user(model, user_id=1, top_k=10)   # [(item_id, điểm dự đoán 1–5), ...] không chứa phim user 1 đã chấm
+model.update_user(user_id=1, item_id=50, rating=5)   # Live Retrain: gợi ý tính lại ngay từ rating mới
+```
+
+Kiểm tra mọi mô hình có đúng giao diện chung (`ai_engine/base.py`): `pytest tests -q` (mô hình chưa cài sẽ báo lỗi, đó là bình thường).
+
 ## Nhánh Git
 | Nhánh | Người phụ trách |
 |---|---|

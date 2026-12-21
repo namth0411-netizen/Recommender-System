@@ -55,14 +55,19 @@ def inspect_dataset(ratings: pd.DataFrame, movies: pd.DataFrame, verbose: bool =
 
 def preprocess_ratings(ratings: pd.DataFrame, min_movie_ratings: int | None = None) -> pd.DataFrame:
     """Bỏ bản ghi trùng/lỗi, lọc phim có quá ít rating (không cần lọc user: mỗi user có >= 20 rating)."""
-    # TODO(TV1)
-    raise NotImplementedError
+    m = config.MIN_MOVIE_RATINGS if min_movie_ratings is None else min_movie_ratings
+    r = ratings.dropna(subset=["user_id", "item_id", "rating"])
+    r = r.sort_values("timestamp").drop_duplicates(["user_id", "item_id"], keep="last")  # giữ lần chấm mới nhất
+    r = r[(r.rating >= config.RATING_MIN) & (r.rating <= config.RATING_MAX)]            # rating hợp lệ 1–5
+    if m and m > 1:
+        counts = r.item_id.value_counts()
+        r = r[r.item_id.isin(counts[counts >= m].index)]                                 # phim có từ m rating trở lên
+    return r.reset_index(drop=True)
 
 
 def build_user_item_matrix(ratings: pd.DataFrame) -> pd.DataFrame:
     """Ma trận User–Item (hàng = user, cột = phim, ô chưa đánh giá để trống)."""
-    # TODO(TV1)
-    raise NotImplementedError
+    return ratings.pivot(index="user_id", columns="item_id", values="rating")
 
 
 def train_test_split_per_user(ratings: pd.DataFrame, test_ratio: float | None = None,
