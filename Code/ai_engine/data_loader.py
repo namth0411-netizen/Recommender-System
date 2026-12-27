@@ -70,12 +70,35 @@ def build_user_item_matrix(ratings: pd.DataFrame) -> pd.DataFrame:
     return ratings.pivot(index="user_id", columns="item_id", values="rating")
 
 
-def train_test_split_per_user(ratings: pd.DataFrame, test_ratio: float | None = None,
-                              seed: int | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
+def train_test_split_per_user(
+    ratings: pd.DataFrame,
+    test_ratio: float | None = None,
+    seed: int | None = None,
+) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Chia train/test 80/20 theo từng user, cố định seed. Dùng chung cho mọi mô hình (TV1 + TV2 thống nhất)."""
-    # TODO(TV1, TV2)
-    raise NotImplementedError
+    ratio = float(getattr(config, "TEST_RATIO", 0.2) if test_ratio is None else test_ratio)
+    rng_seed = int(getattr(config, "RANDOM_SEED", 42) if seed is None else seed)
+    rng = np.random.default_rng(rng_seed)
 
+    train_parts = []
+    test_parts = []
+
+    for _, group in ratings.groupby("user_id", sort=True):
+        idx = group.index.to_numpy().copy()
+        rng.shuffle(idx)
+        n_test = max(1, int(round(len(idx) * ratio)))
+        # Đảm bảo mỗi user luôn còn ít nhất 1 rating trong tập train
+        if len(idx) > 1 and n_test >= len(idx):
+            n_test = len(idx) - 1
+        test_idx = idx[:n_test]
+        train_idx = idx[n_test:]
+        train_parts.append(ratings.loc[train_idx])
+        test_parts.append(ratings.loc[test_idx])
+
+    train = pd.concat(train_parts, ignore_index=True)
+    test = pd.concat(test_parts, ignore_index=True)
+    return train, test
+    
 
 def genre_matrix(movies: pd.DataFrame, item_ids: list[int]) -> np.ndarray:
     """Ma trận thể loại (số phim x 19) theo đúng thứ tự item_ids (dùng cho Content-Based)."""
