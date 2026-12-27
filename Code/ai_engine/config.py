@@ -9,6 +9,8 @@ ROOT = Path(__file__).resolve().parents[1]  # thư mục Code/
 DATA_DIR = Path(os.environ.get("ML100K_DIR", ROOT / "data" / "raw" / "ml-100k"))
 OUTPUT_DIR = ROOT / "outputs"
 CHART_DIR = OUTPUT_DIR / "charts"
+METRICS_PATH = OUTPUT_DIR / "metrics_summary.json"           # evaluation.export_metrics ghi vào đây (backend đọc file này)
+COMPARISON_CHART_PATH = CHART_DIR / "model_comparison.png"   # evaluation.plot_comparison ghi vào đây
 
 # ----- đã thống nhất -----
 SEED = 42                 # random seed dùng chung
@@ -18,9 +20,9 @@ RELEVANT_THRESHOLD = 4.0  # phim "phù hợp" = rating >= 4 trong tập test
 RATING_MIN, RATING_MAX = 1, 5
 
 # ----- cần chốt sau khi thử -----
-CF_SIMILARITY = "cosine"      # TODO(TV1): "cosine" hoặc "centered"
+CF_SIMILARITY = "cosine"      # đã chốt: "cosine" (tùy chọn "centered" để thử ở tuần 3)
 K_NEIGHBORS = 30              # TODO(TV1): số láng giềng của user-based CF (chốt ở tuần 3 sau khi thử)
 CF_SHRINK = 0.0               # tùy chọn thử ở tuần 3: thu nhỏ điểm phim ít láng giềng (0 = tắt)
-SVD_FACTORS = 20              # TODO(TV1): số nhân tố ẩn f của SVD
+SVD_FACTORS = 20              # TODO(TV3): số nhân tố ẩn f của SVD
 MIN_MOVIE_RATINGS = 5         # đã chốt: loại phim có dưới 5 rating (333 phim, mất 0,71% rating)
 POPULARITY_MIN_VOTES = 10     # TODO(TV2): m trong công thức điểm có trọng số
