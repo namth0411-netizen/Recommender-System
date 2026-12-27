@@ -23,6 +23,6 @@ RATING_MIN, RATING_MAX = 1, 5
 CF_SIMILARITY = "cosine"      # đã chốt: "cosine" (tùy chọn "centered" để thử ở tuần 3)
 K_NEIGHBORS = 30              # TODO(TV1): số láng giềng của user-based CF (chốt ở tuần 3 sau khi thử)
 CF_SHRINK = 0.0               # tùy chọn thử ở tuần 3: thu nhỏ điểm phim ít láng giềng (0 = tắt)
-SVD_FACTORS = 20              # TODO(TV3): số nhân tố ẩn f của SVD
+SVD_FACTORS = 10              # đã chốt: số nhân tố ẩn f của SVD (chọn trên tập val, seed=42)
 MIN_MOVIE_RATINGS = 5         # đã chốt: loại phim có dưới 5 rating (333 phim, mất 0,71% rating)
 POPULARITY_MIN_VOTES = 10     # TODO(TV2): m trong công thức điểm có trọng số
