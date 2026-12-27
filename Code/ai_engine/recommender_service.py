@@ -1,9 +1,11 @@
 """Điều phối các mô hình cho backend + Live Retrain.  Người phụ trách: TV1 (Trần Hữu Nam) phối hợp TV3.
 
 - Fit các mô hình (cf, svd, popularity, content) trên toàn bộ dữ liệu hiện có (chế độ phục vụ website).
+- ratings đưa vào phải đã qua preprocess_ratings() (đã loại phim dưới 5 rating).
 - recommend(): Top K theo mô hình được chọn; user chưa có rating thì dự phòng bằng Popularity (fallback = True).
 - add_rating(): đưa rating mới vào mọi mô hình ngay (Live Retrain) để trang Gợi ý thay đổi liền.
-Mô hình nào chưa được cài đặt (NotImplementedError) thì bỏ qua, không làm sập service; cắm thêm khi nhóm bàn giao.
+Mô hình nào chưa được cài đặt (NotImplementedError) hoặc lỗi khi huấn luyện thì bỏ qua, không làm sập service;
+cắm thêm khi nhóm bàn giao.
 Benchmark KHÔNG dùng service này: run_benchmark.py chạy riêng trên tập train/test cố định.
 """
 from __future__ import annotations
@@ -12,7 +14,6 @@ import warnings
 
 import pandas as pd
 
-from . import config
 from .content_based import ContentBased
 from .popularity import PopularityRecommender
 from .svd_model import SVDRecommender
@@ -31,6 +32,8 @@ class RecommenderService:
                 self.models[key] = cls().fit(ratings, item_ids, movies)
             except NotImplementedError:
                 warnings.warn(f"Mô hình '{key}' chưa được cài đặt, tạm bỏ qua.")
+            except Exception as e:  # mô hình viết dở của người khác không được làm sập service
+                warnings.warn(f"Mô hình '{key}' lỗi khi huấn luyện ({type(e).__name__}: {e}), tạm bỏ qua.")
 
     def available_models(self) -> list[str]:
         return list(self.models)
