@@ -47,6 +47,25 @@ model.update_user(user_id=1, item_id=50, rating=5)   # Live Retrain: gợi ý t�
 
 Kiểm tra mọi mô hình có đúng giao diện chung (`ai_engine/base.py`): `pytest tests -q` (mô hình chưa cài sẽ báo lỗi, đó là bình thường).
 
+## Backend FastAPI & SVD (TV3)
+
+Chạy trong thư mục `Code/` sau khi đặt MovieLens 100K vào `data/raw/ml-100k/`:
+
+```powershell
+uvicorn backend.main:app --reload --port 8000
+```
+
+- Lần đầu chạy, backend tự tạo `data/app.db` và nạp `u.data`, `u.item` (kèm `data/movie_posters.csv` nếu có). Có thể đổi đường dẫn qua biến môi trường `APP_DB_PATH` và `ML100K_DIR`.
+- Swagger UI: `http://localhost:8000/docs`. CORS đã mở cho frontend ở cổng `5173`.
+- Chạy lại bước chọn số nhân tố ẩn `f` cho SVD (đang chốt `SVD_FACTORS = 10` trong `ai_engine/config.py`):
+
+```powershell
+$env:OMP_NUM_THREADS="1"; $env:OPENBLAS_NUM_THREADS="1"
+python -m ai_engine.svd_model
+```
+
+Sơ đồ CSDL và luồng Live Retrain: [`docs/BACKEND.md`](docs/BACKEND.md).
+
 ## Nhánh Git
 | Nhánh | Người phụ trách |
 |---|---|
