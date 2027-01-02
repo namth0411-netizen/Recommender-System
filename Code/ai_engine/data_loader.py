@@ -101,6 +101,10 @@ def train_test_split_per_user(
     
 
 def genre_matrix(movies: pd.DataFrame, item_ids: list[int]) -> np.ndarray:
-    """Ma trận thể loại (số phim x 19) theo đúng thứ tự item_ids (dùng cho Content-Based)."""
-    # TODO(TV1)
-    raise NotImplementedError
+    """Ma trận thể loại (số phim x 19) theo đúng thứ tự item_ids (dùng cho Content-Based).
+
+    Hàng i ứng với item_ids[i]; cột theo thứ tự GENRES. Phim không có trong movies
+    hoặc không có thể loại nào thì hàng toàn 0 (nơi tính cosine cần tránh chia cho 0).
+    """
+    table = movies.set_index("item_id")[GENRES]
+    return table.reindex(item_ids, fill_value=0).to_numpy(dtype=float)
